@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>F-Mart | Smart Shopping Starts Here</title>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <img src="logo.png" alt="F-Mart Logo">
+            <h3>F-Mart</h3>
+        </div>
+        <nav class="nav">
+            <a href="#" class="active">Home</a>
+            <a href="#">About</a>
+            <a href="#">Pricing</a>
+            <a href="#">Product</a>
+        </nav>
+    </header>
+
+</div>
+    <section class="banner">
+        <div class="banner-content">
+            <!-- ================================================
+     F-MART FEATURES — Favourites + Order History
+     Apni main index.html mein yeh karo:
+
+     1. <head> mein add karo:
+        <link rel="stylesheet" href="fmart-features.css">
+
+     2. </body> se pehle paste karo yeh poora section
+
+     3. </body> ke bilkul pehle script tag:
+        <script src="fmart-features.js"></script>
+
+     NOTE: Aapki existing CSS ya JS kuch nahi toote gi.
+     Sab kuch alag class names hain.
+================================================ -->
+
+
+<!-- ── FLOATING ACTION BUTTONS (bottom-right corner) ── -->
+<div class="fm-fab-group">
+    <button class="fm-fab fm-fab--heart" id="fm-fav-btn" onclick="fmOpenPanel('favourites')" title="Meri Favourites">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="fm-fab-badge" id="fm-fav-count">0</span>
+    </button>
+    <button class="fm-fab fm-fab--orders" id="fm-orders-btn" onclick="fmOpenPanel('orders')" title="Mera Order History">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="fm-fab-badge" id="fm-orders-count">0</span>
+    </button>
+</div>
+
+
+<!-- ── SLIDE-IN SIDE PANEL ── -->
+<div class="fm-overlay" id="fm-overlay" onclick="fmClosePanel()"></div>
+
+<aside class="fm-panel" id="fm-panel" role="dialog" aria-label="F-Mart Panel">
+
+    <!-- Panel Header -->
+    <div class="fm-panel__header">
+        <div class="fm-panel__tabs">
+            <button class="fm-tab active" id="fm-tab-fav" onclick="fmSwitchTab('favourites')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                Favourites
+            </button>
+            <button class="fm-tab" id="fm-tab-orders" onclick="fmSwitchTab('orders')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+                Orders
+            </button>
+        </div>
+        <button class="fm-panel__close" onclick="fmClosePanel()" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+
+    <!-- Favourites Tab -->
+    <div class="fm-panel__body" id="fm-body-favourites">
+        <div class="fm-empty" id="fm-fav-empty">
+            <div class="fm-empty__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <p class="fm-empty__title">Koi Favourite Nahi</p>
+            <p class="fm-empty__sub">Products par dil wala button dabayein aur yahan save ho jaayenge</p>
+        </div>
+        <div class="fm-list" id="fm-fav-list"></div>
+    </div>
+
+    <!-- Orders Tab -->
+    <div class="fm-panel__body fm-hidden" id="fm-body-orders">
+        <div class="fm-empty" id="fm-orders-empty">
+            <div class="fm-empty__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+            </div>
+            <p class="fm-empty__title">Koi Order Nahi Abhi Tak</p>
+            <p class="fm-empty__sub">Koi product order karein aur yahan track kar sakenge</p>
+        </div>
+        <div class="fm-list" id="fm-orders-list"></div>
+    </div>
+
+</aside>
+
+
+<!-- ── ORDER CONFIRM MODAL ── -->
+<div class="fm-modal-wrap" id="fm-modal" role="dialog" aria-label="Order Confirm">
+    <div class="fm-modal">
+        <div class="fm-modal__header">
+            <h2 class="fm-modal__title">Order Confirm Karein</h2>
+            <button class="fm-modal__close" onclick="fmCloseModal()" aria-label="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <div class="fm-modal__product" id="fm-modal-product">
+            <!-- JS fill karega -->
+        </div>
+
+        <form class="fm-order-form" id="fm-order-form" onsubmit="fmSubmitOrder(event)">
+            <div class="fm-form-row">
+                <div class="fm-field">
+                    <label>Apna Naam <span class="fm-req">*</span></label>
+                    <input type="text" id="fm-fname" placeholder="Jaise: Ahmed Ali" required>
+                </div>
+                <div class="fm-field">
+                    <label>Phone Number <span class="fm-req">*</span></label>
+                    <input type="tel" id="fm-fphone" placeholder="03XX-XXXXXXX" required>
+                </div>
+            </div>
+            <div class="fm-field">
+                <label>Delivery Address <span class="fm-req">*</span></label>
+                <textarea id="fm-faddress" placeholder="Poora address likhein — gali, mohalla, shehar" rows="2" required></textarea>
+            </div>
+            <div class="fm-field">
+                <label>Payment Method</label>
+                <div class="fm-pay-options">
+                    <label class="fm-pay-opt">
+                        <input type="radio" name="fm-payment" value="Cash on Delivery" checked>
+                        <span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+                            Cash on Delivery
+                        </span>
+                    </label>
+                    <label class="fm-pay-opt">
+                        <input type="radio" name="fm-payment" value="JazzCash">
+                        <span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                            JazzCash
+                        </span>
+                    </label>
+                    <label class="fm-pay-opt">
+                        <input type="radio" name="fm-payment" value="EasyPaisa">
+                        <span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                            EasyPaisa
+                        </span>
+                    </label>
+                </div>
+            </div>
+            <button type="submit" class="fm-confirm-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg>
+                Order Place Karein
+            </button>
+        </form>
+    </div>
+</div>
+
+
+<!-- ── TOAST NOTIFICATION ── -->
+<div class="fm-toast" id="fm-toast" role="alert"></div>
+            <h2>Welcome To F-Mart Deals</h2>
+            <p>F-Mart is Pakistan's most trusted online shopping destination, where you can find millions of products at the best prices with fast and reliable delivery straight to your doorstep.</p>
+            <button class="banner-btn">Purchase Product &rarr;</button>
+        </div>
+    </section>
+
+    <section class="search-container">
+        <div class="search-content">
+            <input type="text" placeholder="Products dhundhein...">
+            <button>Search</button>
+        </div>
+    </section>
+
+    <section class="categories">
+        <button class="cat-btn active">All</button>
+        <button class="cat-btn">Phones</button>
+        <button class="cat-btn">Electronic</button>
+        <button class="cat-btn">Clothing</button>
+        <button class="cat-btn">Headphones</button>
+        <button class="cat-btn">Sports</button>
+    </section>
+
+    <section class="our-services">
+        <h3>Our Services</h3>
+        <div class="services-grid">
+            <div class="service-item">
+                <img src="delivery.png" alt="Free Delivery">
+                <span>Free delivery</span>
+            </div>
+            <div class="service-item">
+                <img src="sale.png" alt="Sales">
+                <span>Sales</span>
+            </div>
+            <div class="service-item">
+                <img src="salary.png" alt="Recharge">
+                <span>Recharge</span>
+            </div>
+            <div class="service-item">
+                <img src="lottery.png" alt="Lucky Draw">
+                <span>Lucky Draw</span>
+            </div>
+            <div class="service-item">
+                <img src="wallet.png" alt="Bonuses">
+                <span>Bonuses</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="carts-section">
+        <h3>Let's Explore Products</h3>
+        <div class="products-grid">
+            
+            <div class="product-card">
+                <div class="img-container">
+                    <img src="watch.jpg" alt="Watch">
+                </div>
+                <div class="card-details">
+                    <h2>Watch</h2>
+                    <p>Stylish and reliable watch perfect for everyday wear. A clean design with a modern look.</p>
+                    <div class="stars">★★★★★ <span>(128)</span></div>
+                    <div class="card-footer">
+                        <span class="price">Rs 999</span>
+                        <button class="add-cart-btn">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="img-container">
+                    <img src="tshirt.jpg" alt="Shirt">
+                </div>
+                <div class="card-details">
+                    <h2>Shirt</h2>
+                    <p>Comfortable and soft shirt made for daily style. Great for casual and formal wear.</p>
+                    <div class="stars">★★★★★ <span>(56)</span></div>
+                    <div class="card-footer">
+                        <span class="price">Rs 1,200</span>
+                        <button class="add-cart-btn">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="img-container">
+                    <img src="headphones.jpg" alt="Head Phones">
+                </div>
+                <div class="card-details">
+                    <h2>Head Phones</h2>
+                    <p>Enjoy clear sound and deep bass with these comfortable headphones. Perfect for music.</p>
+                    <div class="stars">★★★★★ <span>(203)</span></div>
+                    <div class="card-footer">
+                        <span class="price">Rs 750</span>
+                        <button class="add-cart-btn">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="img-container">
+                    <img src="ponds.jpg" alt="Pond's">
+                </div>
+                <div class="card-details">
+                    <h2>Pond's</h2>
+                    <p>Gentle skincare product that helps keep your skin fresh, soft, and healthy every day.</p>
+                    <div class="stars">★★★★★ <span>(44)</span></div>
+                    <div class="card-footer">
+                        <span class="price">Rs 550</span>
+                        <button class="add-cart-btn">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="img-container">
+                    <img src="phone.jpg" alt="Samsung Galaxy A32">
+                </div>
+                <div class="card-details">
+                    <h2>Samsung Galaxy A32</h2>
+                    <p>A stylish smartphone with a sharp display, smooth performance, and long battery life.</p>
+                    <div class="stars">★★★★★ <span>(92)</span></div>
+                    <div class="card-footer">
+                        <span class="price">Rs 52,000</span>
+                        <button class="add-cart-btn">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="img-container">
+                    <img src="shoes.jpg" alt="Shoes">
+                </div>
+                <div class="card-details">
+                    <h2>Shoes</h2>
+                    <p>Lightweight and comfortable shoes designed for daily walking and running style.</p>
+                    <div class="stars">★★★★★ <span>(310)</span></div>
+                    <div class="card-footer">
+                        <span class="price">Rs 3,500</span>
+                        <button class="add-cart-btn">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="img-container">
+                    <img src="earbuds.jpg" alt="Wireless Earbuds">
+                </div>
+                <div class="card-details">
+                    <h2>Wireless Earbuds</h2>
+                    <p>Compact wireless earbuds with great sound quality and easy Bluetooth connection.</p>
+                    <div class="stars">★★★★★ <span>(115)</span></div>
+                    <div class="card-footer">
+                        <span class="price">Rs 1,500</span>
+                        <button class="add-cart-btn">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="img-container">
+                    <img src="facewash.jpg" alt="Face Wash">
+                </div>
+                <div class="card-details">
+                    <h2>Face Wash</h2>
+                    <p>Refreshing face wash that removes dirt and leaves your skin feeling clean and fresh.</p>
+                    <div class="stars">★★★★★ <span>(78)</span></div>
+                    <div class="card-footer">
+                        <span class="price">Rs 800</span>
+                        <button class="add-cart-btn">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="more-products-container">
+            <button class="more-btn">More Products &rarr;</button>
+        </div>
+    </section>
+
+    <section class="payment-section">
+        <h2>Payment Service</h2>
+        <div class="payment-grid">
+            <div class="payment-item">
+                <img src="jazz.jpg" alt="Jazzcash">
+                <span>Jazzcash</span>
+            </div>
+            <div class="payment-item">
+                <img src="easy.jpg" alt="Easypaisa">
+                <span>Easypaisa</span>
+            </div>
+            <div class="payment-item">
+                <img src="handfee.jpg" alt="Fee By Hand">
+                <span>Fee By Hand</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="feedback-section">
+        <h3>Customer Feedback</h3>
+        <div class="feedback-grid">
+            
+            <div class="feedback-card">
+                <img src="asif.jpg" alt="Asif" class="feedback-avatar">
+                <h2>Asif</h2>
+                <div class="stars">★★★★★</div>
+                <p>"Great quality product. Delivery was fast and packaging was excellent."</p>
+            </div>
+
+            <div class="feedback-card">
+                <img src="sophia.jpg" alt="Lea" class="feedback-avatar">
+                <h2>Lea Pearce</h2>
+                <div class="stars">★★★★★</div>
+                <p>"Nice service and good quality. Highly recommended to everyone."</p>
+            </div>
+
+            <div class="feedback-card">
+                <img src="girlicon.jpg" alt="Sophia" class="feedback-avatar">
+                <h2>Sophia Bach</h2>
+                <div class="stars">★★★★★</div>
+                <p>"Excellent experience. Will definitely order again very soon!"</p>
+            </div>
+            
+        </div>
+    </section>
+
+    <section class="apps-launching">
+        <h2>Our Apps Will Be Launching Very Soon</h2>
+        <div class="apps-container">
+            <img src="myapp.png" alt="App Store" class="launching-app">
+            <img src="myapp2.png" alt="Play Store" class="launching-app">
+            <img src="myapp3.png" alt="Huawei Gallery" class="launching-app">
+        </div>
+    </section>
+
+    <section class="newsletter-section">
+        <div class="newsletter-left">
+            <h2>Subscribe Our Newsletter</h2>
+            <p>Subscribe to our newsletter and get the latest updates, new arrivals, and special offers delivered straight to your inbox.</p>
+        </div>
+        <div class="newsletter-right">
+            <span>Stay up to date</span>
+            <div class="subscribe-form">
+                <input type="email" placeholder="Enter your Email">
+                <button>Subscribe</button>
+            </div>
+            <p class="privacy-text">Get updates on new products and offers. Read our <a href="#">Privacy Policy</a></p>
+        </div>
+    </section>
+
+    <footer class="footer-section">
+        <div class="footer-container">
+            <div class="footer-left">
+                <h2>F-Mart</h2>
+                <p style="color: white;">Smart Shopping Starts Here</p>
+            </div>
+            <div class="footer-links-container">
+                <div class="footer-column">
+                    <div class="footer-heading">Features</div>
+                    <ul class="footer-list">
+                        <li><a href="#">Payment</a></li>
+                        <li><a href="#">Cart</a></li>
+                        <li><a href="#">Pricing</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <div class="footer-heading">Support</div>
+                    <ul class="footer-list">
+                        <li><a href="#">Help</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <div class="footer-heading">Legal</div>
+                    <ul class="footer-list">
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            &copy; 2026 - Present Code with FX. All rights reserved.
+        </div>
+    </footer>
+
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body-layout">
+                <div class="modal-img-container">
+                    <img id="modalProductImg" src="" alt="Product Image">
+                </div>
+                <div class="modal-info-container">
+                    <h2 id="modalProductTitle">Product Title</h2>
+                    <div class="stars">★★★★★ <span id="modalProductReviews">(0)</span></div>
+                    <p id="modalProductDesc">Description...</p>
+                    <div class="modal-price-tag" id="modalProductPrice">Rs 0</div>
+                    
+                    <form id="orderForm" class="order-form">
+                        <h3>Delivery Details (Cash on Delivery)</h3>
+                        <input type="text" id="customerName" placeholder="Apna Naam Likhein" required>
+                        <input type="tel" id="customerPhone" placeholder="Mobile Number" required>
+                        <textarea id="customerAddress" placeholder="Poora Pata (Address)" required></textarea>
+                        
+                        <div class="payment-method-select">
+                            <select id="paymentMethod">
+                                <option value="Cash on Delivery">Cash on Delivery</option>
+                                <option value="JazzCash">JazzCash</option>
+                                <option value="EasyPaisa">EasyPaisa</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="confirm-order-btn">Confirm Order</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customToast" class="toast"></div>
+
+  <script src="script.js"></script>
+
+
+</body>
+</html>
